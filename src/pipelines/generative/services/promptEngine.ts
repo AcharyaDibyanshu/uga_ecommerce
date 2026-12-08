@@ -53,7 +53,7 @@ export function buildGenerativePromptPayload(
 
   return {
     headline: `${productName}: ${copyTemplate.headline}`,
-    subheadline: `Selected for ${profile.intentStage.replace(/-/g, ' ')} intent • ${profile.detectedFriction.replace(/-/g, ' ')}${priceNote}`,
+    subheadline: `Tailored for ${profile.intentStage.replace(/-/g, ' ')} stage • ${profile.detectedFriction.replace(/-/g, ' ')}${priceNote}`,
     ctaLabel: copyTemplate.ctaLabel,
     imagePrompt,
     productId: product?.id !== undefined ? String(product.id) : undefined,
