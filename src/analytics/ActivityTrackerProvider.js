@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { withRouter } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import activityTracker from './activityTracker';
-import { trackGoogleTagPageView } from './googleTag';
+import { setGoogleAnalyticsUser, trackGoogleTagPageView } from './googleTag';
 
 const ActivityTrackerProvider = ({ location, children }) => {
   const { isAuthenticated, isLoading, user } = useAuth0();
@@ -20,6 +20,11 @@ const ActivityTrackerProvider = ({ location, children }) => {
     function () {
       if (!isLoading) {
         activityTracker.setUserContext({
+          isAuthenticated: isAuthenticated,
+          user: user,
+        });
+        setGoogleAnalyticsUser({
+          visitorId: activityTracker.visitorId,
           isAuthenticated: isAuthenticated,
           user: user,
         });

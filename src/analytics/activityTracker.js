@@ -1,4 +1,5 @@
 import { getOrCreateSessionId, getOrCreateVisitorId } from './visitorId';
+import { trackGoogleAnalyticsEvent } from './googleTag';
 
 const QUEUE_STORAGE_KEY = 'odu_analytics_queue';
 const DEFAULT_ENDPOINT =
@@ -181,6 +182,27 @@ class ActivityTracker {
 
     this.queue.push(event);
     this.persistQueue();
+
+    if (eventType === 'interaction_click') {
+      const target = (payload && payload.target) || {};
+      trackGoogleAnalyticsEvent('ui_interaction', {
+        element_tag: target.tag || null,
+        element_id: target.id || null,
+        element_label: target.label || null,
+        page_path: event.page.path,
+        visitor_id: this.visitorId,
+        user_type: this.userContext.userType,
+      });
+    } else if (eventType === 'page_dwell') {
+      trackGoogleAnalyticsEvent('page_dwell', {
+        page_path: event.page.path,
+        active_dwell_ms: payload && payload.activeDwellMs,
+        total_time_ms: payload && payload.totalTimeMs,
+        max_scroll_depth_pct: payload && payload.maxScrollDepthPct,
+        visitor_id: this.visitorId,
+        user_type: this.userContext.userType,
+      });
+    }
 
     if (this.queue.length >= MAX_BATCH_SIZE) {
       this.flush(false);
