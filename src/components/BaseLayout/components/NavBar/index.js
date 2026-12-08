@@ -14,6 +14,7 @@ const Navbar = () => (
         <li><NavLink activeClassName="selected" className="nav-link" exact to="/">Home</NavLink></li>
         <li><NavLink activeClassName="selected" className="nav-link" to="/women">Women</NavLink></li>
         <li><NavLink activeClassName="selected" className="nav-link" to="/men">Men</NavLink></li>
+        <li><NavLink activeClassName="selected" className="nav-link" to="/admin">Seller Studio</NavLink></li>
         <li><LoginButton /></li>
       </ul>
     </div>

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from 'react-materialize';
 //Internals
 import PRODUCTS from '../Data';
+import DynamicAdBanner from '../DynamicAdBanner';
 import './index.css';
 
 class ShowProduct extends Component {
@@ -37,6 +38,7 @@ class ShowProduct extends Component {
             </div>
           </div>
         </div>
+        <DynamicAdBanner productContext={currentProduct} />
         <div className="similar-products">
           <h5>You might also like</h5>
           {PRODUCTS.map((product) => {

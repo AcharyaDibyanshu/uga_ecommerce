@@ -14,6 +14,7 @@ import Men from './components/Men';
 import Clothes from './components/Clothes';
 import Accessories from './components/Accessories';
 import ShowProduct from './components/ShowProduct';
+import AdminDashboard from './components/AdminDashboard';
 import ActivityTrackerProvider from './analytics/ActivityTrackerProvider';
 import { initGoogleTag } from './analytics/googleTag';
 import registerServiceWorker from './registerServiceWorker';
@@ -39,6 +40,7 @@ ReactDOM.render(
             <Route path="/clothes" component={Clothes} />
             <Route path="/accessories" component={Accessories} />
             <Route exact path="/products/:id" component={ShowProduct} />
+            <Route path="/admin" component={AdminDashboard} />
           </Switch>
         </BaseLayout>
       </ActivityTrackerProvider>
