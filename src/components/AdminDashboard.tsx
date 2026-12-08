@@ -36,6 +36,31 @@ const SAMPLE_BULK_CSV = [
   'SKU-102,Minimalist Leather Belt,Matte black calfskin belt with brushed buckle,32.00,women,accessories,belt,black,https://images.pexels.com/photos/221550/pexels-photo-221550.jpeg?w=1260&h=750&auto=compress&cs=tinysrgb,40',
 ].join('\n');
 
+function parseCsvLine(line: string): string[] {
+  const result: string[] = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
 function parseBulkCatalogInput(rawText: string): Array<Omit<CatalogSkuRecord, 'id' | 'updatedAt'>> {
   const trimmed = rawText.trim();
   if (!trimmed) {
@@ -50,13 +75,13 @@ function parseBulkCatalogInput(rawText: string): Array<Omit<CatalogSkuRecord, 'i
       productId: item.productId ? Number(item.productId) : undefined,
       name: String(item.name || 'Unnamed Product'),
       description: String(item.description || ''),
-      price: Number(item.price || 0),
+      price: Math.max(0, Number(item.price) || 0),
       gender: String(item.gender || 'unisex'),
       category: String(item.category || 'clothes'),
       type: String(item.type || 'apparel'),
       color: String(item.color || 'neutral'),
       img: String(item.img || ''),
-      stock: Number(item.stock || 0),
+      stock: Math.max(0, Math.floor(Number(item.stock) || 0)),
     }));
   }
 
@@ -65,11 +90,11 @@ function parseBulkCatalogInput(rawText: string): Array<Omit<CatalogSkuRecord, 'i
     return [];
   }
 
-  const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
+  const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
   const rows: Array<Omit<CatalogSkuRecord, 'id' | 'updatedAt'>> = [];
 
   for (let i = 1; i < lines.length; i += 1) {
-    const cols = lines[i].split(',').map((c) => c.trim());
+    const cols = parseCsvLine(lines[i]);
     const rowMap: Record<string, string> = {};
     for (let j = 0; j < headers.length; j += 1) {
       rowMap[headers[j]] = cols[j] || '';
@@ -82,13 +107,13 @@ function parseBulkCatalogInput(rawText: string): Array<Omit<CatalogSkuRecord, 'i
       productId: rowMap.productid ? Number(rowMap.productid) : undefined,
       name: rowMap.name || 'Untitled SKU',
       description: rowMap.description || '',
-      price: Number(rowMap.price || 0),
+      price: Math.max(0, Number(rowMap.price) || 0),
       gender: rowMap.gender || 'unisex',
       category: rowMap.category || 'clothes',
       type: rowMap.type || 'shirt',
       color: rowMap.color || 'neutral',
       img: rowMap.img || '',
-      stock: Number(rowMap.stock || 0),
+      stock: Math.max(0, Math.floor(Number(rowMap.stock) || 0)),
     });
   }
 
@@ -131,13 +156,14 @@ const AdminDashboard: React.FC = () => {
     'ugc-with-generative-fallback'
   );
   const [campIntents, setCampIntents] = useState<IntentStage[]>([
+    'discovery',
     'consideration',
     'hesitation',
     'high-intent',
     'post-cart',
   ]);
   const [campAesthetics, setCampAesthetics] = useState(
-    'warm-earth-minimalist, monochrome-editorial, scandinavian-clean'
+    'warm-earth-minimalist, monochrome-editorial, scandinavian-clean, refined-luxury'
   );
   const [campCategories, setCampCategories] = useState('clothes, accessories');
   const [campCap, setCampCap] = useState(5000);
@@ -614,6 +640,65 @@ const AdminDashboard: React.FC = () => {
                         <option value="clothes">clothes</option>
                         <option value="accessories">accessories</option>
                       </select>
+                    </div>
+                    <div className="seller-field">
+                      <label htmlFor="draft-gender">Target Gender</label>
+                      <select
+                        id="draft-gender"
+                        value={draft.tags.gender}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            tags: { ...draft.tags, gender: e.target.value },
+                          })
+                        }
+                      >
+                        <option value="women">women</option>
+                        <option value="men">men</option>
+                        <option value="unisex">unisex</option>
+                      </select>
+                    </div>
+                    <div className="seller-field">
+                      <label htmlFor="draft-color">Primary Color</label>
+                      <input
+                        id="draft-color"
+                        type="text"
+                        value={draft.tags.color}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            tags: { ...draft.tags, color: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="seller-field">
+                      <label htmlFor="draft-setting">Setting Context</label>
+                      <input
+                        id="draft-setting"
+                        type="text"
+                        value={draft.tags.settingContext}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            tags: { ...draft.tags, settingContext: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="seller-field">
+                      <label htmlFor="draft-shift">Creative Shift</label>
+                      <input
+                        id="draft-shift"
+                        type="text"
+                        value={draft.tags.recommendedCreativeShift}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            tags: { ...draft.tags, recommendedCreativeShift: e.target.value },
+                          })
+                        }
+                      />
                     </div>
                     <div className="seller-field">
                       <label htmlFor="draft-status">Publish Status</label>

@@ -48,6 +48,8 @@ const DynamicAdBanner: React.FC<DynamicAdBannerProps> = ({
   }, [productContext]);
 
   useEffect(() => {
+    setDismissed(false);
+    trackedImpressionId.current = null;
     loadRecommendation();
   }, [loadRecommendation]);
 

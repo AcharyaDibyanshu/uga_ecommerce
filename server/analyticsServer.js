@@ -29,19 +29,27 @@ function readRequestBody(req) {
   return new Promise(function (resolve, reject) {
     let body = '';
     let size = 0;
+    let aborted = false;
 
     req.on('data', function (chunk) {
+      if (aborted) {
+        return;
+      }
       size += chunk.length;
       if (size > MAX_BODY_BYTES) {
-        reject(new Error('Payload too large'));
-        req.destroy();
+        aborted = true;
+        const err = new Error('Payload too large');
+        err.statusCode = 413;
+        reject(err);
         return;
       }
       body += chunk.toString('utf8');
     });
 
     req.on('end', function () {
-      resolve(body);
+      if (!aborted) {
+        resolve(body);
+      }
     });
 
     req.on('error', reject);
@@ -172,7 +180,13 @@ function createAnalyticsServer() {
   ensureDataDir();
 
   return http.createServer(function (req, res) {
-    const parsedUrl = new URL(req.url, 'http://localhost');
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(req.url, 'http://localhost');
+    } catch (err) {
+      sendJson(res, 400, { ok: false, error: 'Malformed URL' });
+      return;
+    }
     const pathname = parsedUrl.pathname;
 
     if (req.method === 'OPTIONS') {
@@ -241,7 +255,7 @@ function createAnalyticsServer() {
           });
         })
         .catch(function (err) {
-          sendJson(res, 413, { ok: false, error: err.message });
+          sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
         });
       return;
     }
@@ -271,7 +285,11 @@ function createAnalyticsServer() {
         });
       }
 
-      const limit = Math.min(Number(params.get('limit') || 200), 1000);
+      const rawLimit = Number(params.get('limit'));
+      const limit =
+        Number.isFinite(rawLimit) && rawLimit > 0
+          ? Math.min(Math.floor(rawLimit), 1000)
+          : 200;
       sendJson(res, 200, {
         count: events.length,
         events: events.slice(-limit),

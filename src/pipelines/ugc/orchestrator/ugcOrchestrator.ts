@@ -11,6 +11,40 @@ import { assetDatabase } from '../storage/assetDatabase';
 
 export const UGC_MATCH_THRESHOLD = 0.35;
 
+function isCampaignEligible(
+  campaign: Awaited<ReturnType<typeof assetDatabase.getActiveCampaign>>,
+  intentStage: string,
+  productCategory: string,
+  dominantAesthetic: string
+): boolean {
+  if (!campaign) {
+    return true;
+  }
+  if (campaign.impressionCap > 0 && campaign.impressionsServed >= campaign.impressionCap) {
+    return false;
+  }
+  if (
+    campaign.targetIntentStages.length > 0 &&
+    !campaign.targetIntentStages.includes(intentStage as any)
+  ) {
+    return false;
+  }
+  if (
+    campaign.targetCategories.length > 0 &&
+    !campaign.targetCategories.includes(productCategory)
+  ) {
+    return false;
+  }
+  if (
+    campaign.targetAesthetics.length > 0 &&
+    dominantAesthetic !== 'modern-everyday' &&
+    !campaign.targetAesthetics.includes(dominantAesthetic)
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export async function runUgcPipeline(
   explicitProduct?: ProductContext,
   localTime: Date = new Date()
@@ -30,6 +64,17 @@ export async function runUgcPipeline(
 
   // 2. Normalize profile + product + timeOfDay into kebab-case & flat tagIndex
   const tagOutput = generateNormalizedTags(profile, productData, localTime);
+
+  if (
+    !isCampaignEligible(
+      campaign,
+      profile.intentStage,
+      tagOutput.structured.productCategory,
+      tagOutput.structured.dominantAesthetic
+    )
+  ) {
+    return null;
+  }
 
   const pipelineMode = campaign?.pipelineMode || 'ugc-with-generative-fallback';
 
