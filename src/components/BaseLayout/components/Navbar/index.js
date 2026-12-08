@@ -4,6 +4,7 @@ import { Icon } from 'react-materialize';
 import { NavLink } from 'react-router-dom';
 // Internals
 import './index.css';
+import LoginButton from './LoginButton';
 
 
 const Navbar = () => (
@@ -13,6 +14,7 @@ const Navbar = () => (
         <li><NavLink activeClassName="selected" className="nav-link" exact to="/">Home</NavLink></li>
         <li><NavLink activeClassName="selected" className="nav-link" to="/women">Women</NavLink></li>
         <li><NavLink activeClassName="selected" className="nav-link" to="/men">Men</NavLink></li>
+        <li><LoginButton /></li>
       </ul>
     </div>
     <div className="shopping-cart">

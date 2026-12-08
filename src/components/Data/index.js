@@ -138,7 +138,7 @@ const products = [
     price: 10.99,
     gender: "men",
     type: "shirt",
-    img: "http://media.istockphoto.com/photos/smiling-young-man-in-blank-black-tshirt-picture-id464946525?k=6&m=464946525&s=612x612&w=0&h=KAjCFoJGDcFcx8R33Tq1vzqbfixh1XwGpFeiRNoTkRQ=",
+    img: "https://images.unsplash.com/photo-1571455786673-9d9d6c194f90?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=600",
     inCart: false,
     category: "clothes"
   },
@@ -149,7 +149,7 @@ const products = [
     price: 14.99,
     gender: "men",
     type: "shirt",
-    img: "http://media.istockphoto.com/photos/portrait-of-young-man-wearing-tshirt-picture-id465207699?k=6&m=465207699&s=612x612&w=0&h=wSacC0bmcrekig1DW8lOwH7y3X0e4R9266-TuivVQJA=",
+    img: "https://images.unsplash.com/photo-1692202501352-5b90b149b4e5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=600",
     inCart: false,
     category: "clothes"
   },
@@ -160,7 +160,7 @@ const products = [
     price: 20.99,
     gender: "men",
     type: "shirt",
-    img: "http://media.istockphoto.com/photos/young-man-wearing-a-white-shirt-picture-id465331977?k=6&m=465331977&s=612x612&w=0&h=-K3c5eE2dZGmg6d5BrBfxOvcHRP7PwHrylyjuEVjbZo=",
+    img: "https://images.unsplash.com/photo-1612541122840-bf7071c968a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=600",
     inCart: false,
     category: "clothes"
   },
@@ -171,7 +171,7 @@ const products = [
     price: 13.99,
     gender: "men",
     type: "shirt",
-    img: "http://media.istockphoto.com/photos/young-man-looks-to-the-side-picture-id184616842?k=6&m=184616842&s=612x612&w=0&h=SmtsffRByKDH4_HtzGY8bWvHgH8o_4epWVPogvfJXnk=",
+    img: "https://images.unsplash.com/photo-1761126079668-b336c70b967b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=600",
     inCart: false,
     category: "clothes"
   },
@@ -182,7 +182,7 @@ const products = [
     price: 13.99,
     gender: "men",
     type: "tie",
-    img: "http://image.11st.my/g3/2/7/4/6/7/1/1274671_B_V5.jpg",
+    img: "https://images.unsplash.com/photo-1762232977391-ff39c5b0ad42?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=600",
     inCart: false,
     category: "accessories"
   },
@@ -193,7 +193,7 @@ const products = [
     price: 9.99,
     gender: "men",
     type: "shirt",
-    img: "http://media.istockphoto.com/photos/smiling-man-in-a-black-t-shirt-picture-id520883622?k=6&m=520883622&s=612x612&w=0&h=XuxfQE0EOo_uWqA8SzNJvZ9Vn-sKR_cT4J9GRIudE4U=",
+    img: "https://images.unsplash.com/photo-1623366302587-b38b1ddaefd9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=600",
     inCart: false,
     category: "clothes"
   },
@@ -204,7 +204,7 @@ const products = [
     price: 35.99,
     gender: "men",
     type: "tie",
-    img: "http://www.theethicalman.com/uploads/4/8/0/0/4800645/3035404_orig.png",
+    img: "https://images.unsplash.com/photo-1533462506003-13c20d204b58?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=600",
     inCart: false,
     category: "accessories"
   },
@@ -215,7 +215,7 @@ const products = [
     price: 15.99,
     gender: "men",
     type: "tie",
-    img: "http://static.becomegorgeous.com/img/articles/what_does_your_mans_tie_tell_about_his_personality_.jpg",
+    img: "https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&q=80&w=600",
     inCart: false,
     category: "accessories"
   },

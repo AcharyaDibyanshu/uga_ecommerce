@@ -17,14 +17,21 @@
   font-family: 'Quicksand', sans-serif;
 }
 
-.navbar li a {
+.navbar li a,
+.navbar li button.nav-link {
   text-decoration: none;
   margin: 0 1em;
   color: white;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
   transition: 0.5s;
 }
 
-.navbar li a:hover {
+.navbar li a:hover,
+.navbar li button.nav-link:hover {
   background: transparent;
   color: black;
   transition: 0.5s;
