@@ -32,6 +32,7 @@ const DynamicAdBanner: React.FC<DynamicAdBannerProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [dismissed, setDismissed] = useState<boolean>(false);
   const [mediaFailed, setMediaFailed] = useState<boolean>(false);
+  const [showXai, setShowXai] = useState<boolean>(false);
   const trackedImpressionId = useRef<string | null>(null);
 
   const loadRecommendation = useCallback(async () => {
@@ -151,6 +152,13 @@ const DynamicAdBanner: React.FC<DynamicAdBannerProps> = ({
               <button
                 type="button"
                 className="dynamic-ad-text-btn"
+                onClick={() => setShowXai((prev) => !prev)}
+              >
+                {showXai ? 'Hide XAI' : 'Why this ad?'}
+              </button>
+              <button
+                type="button"
+                className="dynamic-ad-text-btn"
                 onClick={() => {
                   trackedImpressionId.current = null;
                   loadRecommendation();
@@ -160,6 +168,23 @@ const DynamicAdBanner: React.FC<DynamicAdBannerProps> = ({
               </button>
             </div>
           </div>
+
+          {showXai && (
+            <div className="dynamic-ad-xai">
+              <strong>XAI Tag Explanation ({decisionLabel}):</strong>
+              <ul>
+                <li>
+                  <code>intent:{ad.profile.intentStage}</code> — Inferred from recent browsing &amp; cart signals ({Math.round(ad.profile.confidence * 100)}% confidence).
+                </li>
+                <li>
+                  <code>aesthetic:{ad.profile.dominantAesthetic}</code> — Matched to active product &amp; color palette.
+                </li>
+                <li>
+                  <code>friction:{ad.profile.detectedFriction}</code> — Addressed via {ad.profile.recommendedCreativeShift.replace(/-/g, ' ')}.
+                </li>
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </aside>
