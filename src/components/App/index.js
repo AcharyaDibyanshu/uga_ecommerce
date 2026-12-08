@@ -7,8 +7,8 @@ import './index.css';
 
 const App = () => (
   <div className="content">
-    <DynamicAdBanner />
     <Products />
+    <DynamicAdBanner />
   </div>
 );
 

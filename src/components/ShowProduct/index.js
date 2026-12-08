@@ -13,7 +13,8 @@ class ShowProduct extends Component {
     const product = find(PRODUCTS, ['id', parseInt(this.props.match.params.id)]);
     const currentProduct = product;
     return (
-      <div className="show-product">
+      <div>
+        <div className="show-product">
         <div className="item-wrapper">
           <div className="item-image">
             <img className="product-image" src={currentProduct.img} alt="product" />
@@ -38,7 +39,6 @@ class ShowProduct extends Component {
             </div>
           </div>
         </div>
-        <DynamicAdBanner productContext={currentProduct} />
         <div className="similar-products">
           <h5>You might also like</h5>
           {PRODUCTS.map((product) => {
@@ -68,6 +68,8 @@ class ShowProduct extends Component {
             }
           })}
         </div>
+        </div>
+        <DynamicAdBanner productContext={currentProduct} />
       </div>
     );
   }

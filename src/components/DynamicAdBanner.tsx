@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { runGenerativePipeline } from '../pipelines/generative/orchestrator/generativeOrchestrator';
 import {
   recordBannerClick,
   recordBannerIgnore,
@@ -7,51 +8,90 @@ import {
   runUgcPipeline,
 } from '../pipelines/ugc/orchestrator/ugcOrchestrator';
 import { OrchestratedBannerAd, ProductContext } from '../types/adSchemas';
+import PRODUCTS from './Data';
 import './DynamicAdBanner.css';
 
 interface DynamicAdBannerProps {
   productContext?: ProductContext;
-  fallbackImageUrl?: string;
 }
 
-const DEFAULT_FALLBACK_IMG = 'https://image.ibb.co/kOhL6k/img1.jpg';
+function pickCatalogProduct(
+  explicit?: ProductContext,
+  excludeProductId?: string
+): ProductContext {
+  if (explicit) {
+    return explicit;
+  }
+  const list = PRODUCTS as ProductContext[];
+  const candidates = excludeProductId
+    ? list.filter((p) => String(p.id) !== String(excludeProductId))
+    : list;
+  const pool = candidates.length ? candidates : list;
+  const idx = Math.floor(Math.random() * pool.length);
+  return pool[idx];
+}
 
-const DECISION_LABELS: Record<string, string> = {
-  'ugc-matched': 'UGC MATCHED',
-  'ugc-fallback-generative': 'GENERATIVE FALLBACK',
-  'exact-reuse': 'GENERATIVE REUSE',
-  'copy-adaptation': 'COPY ADAPTATION',
-  'full-generation': 'REAL-TIME GENERATED',
-};
-
-const DynamicAdBanner: React.FC<DynamicAdBannerProps> = ({
-  productContext,
-  fallbackImageUrl = DEFAULT_FALLBACK_IMG,
-}) => {
+const DynamicAdBanner: React.FC<DynamicAdBannerProps> = ({ productContext }) => {
   const [ad, setAd] = useState<OrchestratedBannerAd | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
   const [dismissed, setDismissed] = useState<boolean>(false);
   const [mediaFailed, setMediaFailed] = useState<boolean>(false);
   const [showXai, setShowXai] = useState<boolean>(false);
+  const lastProductIdRef = useRef<string | undefined>(undefined);
   const trackedImpressionId = useRef<string | null>(null);
 
-  const loadRecommendation = useCallback(async () => {
-    setLoading(true);
-    setMediaFailed(false);
-    try {
-      const result = await runUgcPipeline(productContext);
-      setAd(result);
-    } catch {
-      setAd(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [productContext]);
+  const loadRecommendation = useCallback(
+    async (rotateDifferent = false) => {
+      setMediaFailed(false);
+      try {
+        const chosen = pickCatalogProduct(
+          productContext,
+          rotateDifferent ? lastProductIdRef.current : undefined
+        );
+        lastProductIdRef.current =
+          chosen.id !== undefined ? String(chosen.id) : undefined;
+
+        // Generate a real-time catalog-adapted ad variation when rotating or on storefront
+        if (rotateDifferent) {
+          const gen = await runGenerativePipeline(chosen, new Date());
+          setAd({
+            adId: `rt-${gen.asset.assetId}-${Date.now().toString(36)}`,
+            pipeline: 'generative',
+            decision: gen.decision,
+            similarityScore: gen.similarityScore,
+            mediaType: 'image',
+            mediaUrl: gen.asset.creative.imageUrl,
+            thumbnailUrl: chosen.img,
+            headline: gen.asset.creative.headline,
+            bodyCopy: gen.asset.creative.subheadline,
+            ctaLabel: gen.asset.creative.ctaLabel,
+            targetPath: chosen.id ? `/products/${chosen.id}` : '/women',
+            profile: gen.profile,
+            matchedTags: gen.tagOutput.tagIndex,
+            tagIndex: gen.tagOutput.tagIndex,
+            assetId: gen.asset.assetId,
+            metrics: gen.asset.metrics,
+          });
+          return;
+        }
+
+        const result = await runUgcPipeline(chosen);
+        if (result) {
+          setAd({
+            ...result,
+            thumbnailUrl: result.thumbnailUrl || chosen.img,
+          });
+        }
+      } catch {
+        // Keep clean silent fallback if offline storage unavailable
+      }
+    },
+    [productContext]
+  );
 
   useEffect(() => {
     setDismissed(false);
     trackedImpressionId.current = null;
-    loadRecommendation();
+    loadRecommendation(false);
   }, [loadRecommendation]);
 
   useEffect(() => {
@@ -61,132 +101,105 @@ const DynamicAdBanner: React.FC<DynamicAdBannerProps> = ({
     }
   }, [ad]);
 
-  if (dismissed) {
+  if (dismissed || !ad) {
     return null;
   }
 
-  if (loading && !ad) {
-    return (
-      <aside className="dynamic-ad-banner dynamic-ad-banner--loading" aria-live="polite">
-        <span>Selecting tailored storefront highlight...</span>
-      </aside>
-    );
-  }
-
-  if (!ad) {
-    return null;
-  }
-
-  const resolvedImageSrc = mediaFailed
-    ? productContext?.img || fallbackImageUrl
+  const imageSrc = mediaFailed
+    ? ad.thumbnailUrl || (PRODUCTS[0] && PRODUCTS[0].img) || ''
     : ad.mediaUrl;
-  const matchPercent = Math.round(ad.similarityScore * 100);
-  const decisionLabel = DECISION_LABELS[ad.decision] || ad.pipeline.toUpperCase();
 
   return (
-    <aside className="dynamic-ad-banner" data-ad-id={ad.adId} data-pipeline={ad.pipeline}>
-      <div className="dynamic-ad-media">
-        {ad.mediaType === 'video' && !mediaFailed ? (
-          <video
-            src={ad.mediaUrl}
-            poster={ad.thumbnailUrl}
-            controls
-            muted
-            playsInline
-            onError={() => setMediaFailed(true)}
-          />
-        ) : (
-          <img
-            src={resolvedImageSrc}
-            alt={ad.headline}
-            onError={() => setMediaFailed(true)}
-          />
-        )}
-      </div>
-
-      <div className="dynamic-ad-body">
-        <div>
-          <div className="dynamic-ad-meta">
-            <div className="dynamic-ad-meta-left">
-              <span className="dynamic-ad-pill">{decisionLabel}</span>
-              <span>Match {matchPercent}%</span>
-              <span>Intent: {ad.profile.intentStage}</span>
-            </div>
-            <button
-              type="button"
-              className="dynamic-ad-text-btn"
-              onClick={() => {
-                setDismissed(true);
-                recordBannerIgnore(ad).catch(() => {});
-              }}
-            >
-              Dismiss
-            </button>
+    <aside className="bottom-ad-slot" aria-label="Recommended product advertisement">
+      <div className="bottom-ad-card">
+        <div className="bottom-ad-left">
+          <div className="bottom-ad-thumb">
+            {ad.mediaType === 'video' && !mediaFailed ? (
+              <video
+                src={ad.mediaUrl}
+                poster={ad.thumbnailUrl}
+                muted
+                playsInline
+                onError={() => setMediaFailed(true)}
+              />
+            ) : (
+              <img
+                src={imageSrc}
+                alt={ad.headline}
+                onError={() => setMediaFailed(true)}
+              />
+            )}
           </div>
 
-          <h3 className="dynamic-ad-headline">{ad.headline}</h3>
-          <p className="dynamic-ad-copy">{ad.bodyCopy}</p>
+          <div className="bottom-ad-content">
+            <div className="bottom-ad-topline">
+              <span className="bottom-ad-badge">Ad</span>
+              <span>{ad.pipeline === 'generative' ? 'Real-Time Adapted' : 'Catalog Match'}</span>
+              <span>•</span>
+              <span>{Math.round(ad.similarityScore * 100)}% fit</span>
+            </div>
+            <h4 className="bottom-ad-title">{ad.headline}</h4>
+            <p className="bottom-ad-desc">{ad.bodyCopy}</p>
+          </div>
         </div>
 
-        <div>
-          <div className="dynamic-ad-tags" aria-label="Matched targeting dimensions">
-            {ad.matchedTags.slice(0, 4).map((tag) => (
-              <span key={tag} className="dynamic-ad-tag">
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <div className="dynamic-ad-actions">
-            <Link
-              to={ad.targetPath}
-              className="dynamic-ad-cta"
-              onClick={() => {
-                recordBannerClick(ad).catch(() => {});
-              }}
-            >
-              {ad.ctaLabel}
-            </Link>
-
-            <div className="dynamic-ad-secondary-actions">
-              <button
-                type="button"
-                className="dynamic-ad-text-btn"
-                onClick={() => setShowXai((prev) => !prev)}
-              >
-                {showXai ? 'Hide XAI' : 'Why this ad?'}
-              </button>
-              <button
-                type="button"
-                className="dynamic-ad-text-btn"
-                onClick={() => {
-                  trackedImpressionId.current = null;
-                  loadRecommendation();
-                }}
-              >
-                Refresh Match
-              </button>
-            </div>
-          </div>
-
-          {showXai && (
-            <div className="dynamic-ad-xai">
-              <strong>XAI Tag Explanation ({decisionLabel}):</strong>
-              <ul>
-                <li>
-                  <code>intent:{ad.profile.intentStage}</code> — Inferred from recent browsing &amp; cart signals ({Math.round(ad.profile.confidence * 100)}% confidence).
-                </li>
-                <li>
-                  <code>aesthetic:{ad.profile.dominantAesthetic}</code> — Matched to active product &amp; color palette.
-                </li>
-                <li>
-                  <code>friction:{ad.profile.detectedFriction}</code> — Addressed via {ad.profile.recommendedCreativeShift.replace(/-/g, ' ')}.
-                </li>
-              </ul>
-            </div>
-          )}
+        <div className="bottom-ad-actions">
+          <Link
+            to={ad.targetPath}
+            className="bottom-ad-cta"
+            onClick={() => {
+              recordBannerClick(ad).catch(() => {});
+            }}
+          >
+            {ad.ctaLabel}
+          </Link>
+          <button
+            type="button"
+            className="bottom-ad-icon-btn"
+            onClick={() => setShowXai((prev) => !prev)}
+          >
+            {showXai ? 'Hide XAI' : 'Why this ad?'}
+          </button>
+          <button
+            type="button"
+            className="bottom-ad-icon-btn"
+            onClick={() => {
+              trackedImpressionId.current = null;
+              loadRecommendation(true);
+            }}
+          >
+            Next Ad
+          </button>
+          <button
+            type="button"
+            className="bottom-ad-icon-btn"
+            aria-label="Close ad"
+            onClick={() => {
+              setDismissed(true);
+              recordBannerIgnore(ad).catch(() => {});
+            }}
+          >
+            ✕
+          </button>
         </div>
       </div>
+
+      {showXai && (
+        <div className="bottom-ad-xai">
+          <strong>XAI Ad &amp; Tag Explanation:</strong>
+          <ul>
+            <li>
+              <code>intent:{ad.profile.intentStage}</code> — Inferred from live browsing &amp; cart behavior ({Math.round(ad.profile.confidence * 100)}% confidence).
+            </li>
+            <li>
+              <code>aesthetic:{ad.profile.dominantAesthetic}</code> — Adapted to match active catalog color &amp; visual style.
+            </li>
+            <li>
+              <code>friction:{ad.profile.detectedFriction}</code> — Addressed via {ad.profile.recommendedCreativeShift.replace(/-/g, ' ')}.
+            </li>
+          </ul>
+        </div>
+      )}
     </aside>
   );
 };

@@ -1,18 +1,19 @@
 .navbar {
   display: flex;
   background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
-  height: 3em;
-  justify-content: center;
+  height: 3.5em;
+  justify-content: space-between;
   align-items: center;
+  padding: 0 24px;
   box-shadow: none;
 }
 
 .navbar ul {
   display: flex;
+  flex-wrap: wrap;
   list-style: none;
-  width: 90vw;
   margin: 0;
-  height: 3em;
+  padding: 0;
   align-items: center;
   font-family: 'Quicksand', sans-serif;
 }
