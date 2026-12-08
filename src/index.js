@@ -15,7 +15,10 @@ import Clothes from './components/Clothes';
 import Accessories from './components/Accessories';
 import ShowProduct from './components/ShowProduct';
 import ActivityTrackerProvider from './analytics/ActivityTrackerProvider';
+import { initGoogleTag } from './analytics/googleTag';
 import registerServiceWorker from './registerServiceWorker';
+
+initGoogleTag();
 
 ReactDOM.render(
   <Auth0Provider
