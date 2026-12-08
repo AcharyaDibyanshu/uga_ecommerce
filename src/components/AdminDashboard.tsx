@@ -383,6 +383,17 @@ const AdminDashboard: React.FC = () => {
           </div>
 
           <div className="seller-studio-key-box">
+            {process.env.REACT_APP_PIPELINE_API_URL && (
+              <a
+                href={process.env.REACT_APP_PIPELINE_API_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="seller-btn seller-btn--secondary seller-btn--small"
+                style={{ textDecoration: 'none' }}
+              >
+                Master IT Console
+              </a>
+            )}
             <input
               type="password"
               aria-label="Optional Gemini API Key"

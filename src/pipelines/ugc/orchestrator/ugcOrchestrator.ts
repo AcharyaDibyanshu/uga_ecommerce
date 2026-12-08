@@ -2,6 +2,7 @@ import {
   OrchestratedBannerAd,
   ProductContext,
 } from '../../../types/adSchemas';
+import { syncToExternalControlPlane } from '../../externalBridge';
 import { runGenerativePipeline } from '../../generative/orchestrator/generativeOrchestrator';
 import { imageRepository } from '../../generative/storage/imageRepository';
 import { analyzeBehaviorPattern } from '../services/intentAnalyzer';
@@ -180,6 +181,11 @@ export async function recordBannerImpression(ad: OrchestratedBannerAd): Promise<
   if (ad.campaignId) {
     await assetDatabase.incrementCampaignImpression(ad.campaignId);
   }
+  syncToExternalControlPlane('/api/pipelines/metrics', {
+    pipeline: ad.pipeline,
+    assetId: ad.assetId,
+    metricType: 'impression',
+  });
 }
 
 export async function recordBannerClick(ad: OrchestratedBannerAd): Promise<void> {
@@ -188,6 +194,11 @@ export async function recordBannerClick(ad: OrchestratedBannerAd): Promise<void>
   } else {
     await imageRepository.recordClick(ad.assetId);
   }
+  syncToExternalControlPlane('/api/pipelines/metrics', {
+    pipeline: ad.pipeline,
+    assetId: ad.assetId,
+    metricType: 'click',
+  });
 }
 
 export async function recordBannerIgnore(ad: OrchestratedBannerAd): Promise<void> {
@@ -196,4 +207,9 @@ export async function recordBannerIgnore(ad: OrchestratedBannerAd): Promise<void
   } else {
     await imageRepository.recordIgnore(ad.assetId);
   }
+  syncToExternalControlPlane('/api/pipelines/metrics', {
+    pipeline: ad.pipeline,
+    assetId: ad.assetId,
+    metricType: 'ignore',
+  });
 }
